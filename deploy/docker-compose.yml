@@ -1,0 +1,35 @@
+# Local stack: API + MongoDB (+ optional Telegram bot).  Run from the repo root:
+#   docker compose -f deploy/docker-compose.yml --env-file .env up --build
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  api:
+    build: ..
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      - mongo
+    ports:
+      - "8000:8000"
+
+  telegram-bot:
+    build: ..
+    restart: unless-stopped
+    command: ["python", "-m", "telegram_bot.main"]
+    env_file: ../.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      - mongo
+    profiles: ["bot"]      # start with: --profile bot
+
+volumes:
+  mongo_data:

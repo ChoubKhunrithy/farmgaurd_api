@@ -1,0 +1,35 @@
+# Render blueprint. Secrets are NOT stored here: set them in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: farmguard-api
+    runtime: docker
+    plan: free            # free web services sleep when idle: wake it before a demo
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: CACHE_TTL_SECONDS
+        value: "1800"
+      - key: SECRET_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DATABASE
+        value: farmguard
+      - key: CORS_ORIGINS
+        sync: false       # e.g. https://your-admin-site.example
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CHAT_MODEL
+        value: claude-sonnet-5-5
+  # Telegram bot = long-running worker. Background workers are a PAID plan on Render;
+  # alternatively run it on any always-on machine: python -m telegram_bot.main
+  # - type: worker
+  #   name: farmguard-telegram-bot
+  #   runtime: docker
+  #   dockerCommand: python -m telegram_bot.main
+  #   envVars: [same MONGO_URI / SECRET_KEY / TELEGRAM_BOT_TOKEN]
